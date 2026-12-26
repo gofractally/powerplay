@@ -39,3 +39,12 @@ The service runs as ordinary transactions. Its proof of work does not choose blo
 
 Derived from the PowerPlay package in [gofractally/psibase](https://github.com/gofractally/psibase). See `rust/SOURCES.json` for the Rust source baseline and local changes. The standalone UI adds a consent step and uses the Home client library. Runtime assets include their accompanying license notices.
 
+## Psibase workspace
+
+This repository also supplies `packages/user/PowerPlay` in Psibase. That package pins this checkout at `app/` and links the original workspace paths to their sources here. Commit app changes here first, then advance the Psibase pin.
+
+[Workspace documentation](platform/README.md) uses paths relative to the Psibase package. Run workspace builds there with its Cargo, Yarn and PSIO dependencies. For the UI, prepare the page queries as part of the workspace build and run `yarn build` and `yarn test` in `packages/user/PowerPlay/ui`. Files under `platform/` cover workspace adapters, tests and assets. TypeScript files specific to that environment use `.ts.in` or `.tsx.in` so PsiDE checks the standalone project separately. The workspace links expose their original TypeScript extensions.
+
+The UI, worker, program generator and miner are shared. The workspace client builds the miner as a bare Wasm module. Its engine and service agree on the hash of the stored Brotli stream and the service supplies the inflated size to SetCode. Run `cargo build --release --target wasm32-unknown-unknown -p powerplay-miner` in the workspace and place `powerplay_miner.wasm` from the target output at `client-plugin/dist/miner.wasm` before running the engine tests.
+
+The version of the PsiDE SDK pinned by this checkout has the earlier SetCode ABI. Its service and worker compare the raw module hash, and its service also provides application work tickets. Keep that service and engine paired. The native service retains its existing action and table layout. Before unifying these paths, update the SDK, check the service schema and rerun the miner and chain tests for both builds.

@@ -1,0 +1,2 @@
+// PsiDE emits worker.js next to the page. Vite resolves that name next to use-machine.
+import "../miner/worker";
