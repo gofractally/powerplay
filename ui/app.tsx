@@ -10,7 +10,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Activity, CircleHelp, Cpu, Gem, ReceiptText, Target, Trophy, Volume2, VolumeX, X } from "./icons";
 
-import { useMachine } from "./hooks/use-machine";
+import { NOT_STARTED, useMachine } from "./hooks/use-machine";
 import type { PowerPlayPlugin } from "./lib/plugin";
 import { amount, collectedEver, notCollected, readyNow, span } from "./lib/rounds";
 import { MachineAudio } from "./machine/audio";
@@ -195,8 +195,15 @@ function Waiting({ m }: { m: Miner }) {
         return () => clearInterval(timer);
     }, [batch]);
     const issue = m.networkIssue || m.chainIssue;
-    if (!batch && issue) return <div className="batch-line" role="alert">{issue}</div>;
-    if (!batch) return m.accepted > 0 && <div className="batch-line"><strong>{shares(m.credits)} taken</strong> · {proofs(m.accepted)} from this device</div>;
+    if (!batch && issue) return <div className="batch-line" role="alert"><div>{issue}</div></div>;
+    if (!batch) {
+        const message = !m.started ? NOT_STARTED :
+            !m.state ? "Reading the network…" :
+            !m.account ? "Sign in to earn network rewards." :
+            m.accepted > 0 ? <><strong>{shares(m.credits)} taken</strong> · {proofs(m.accepted)} from this device</> :
+            "No proofs waiting to send";
+        return <div className="batch-line" role="status"><div>{message}</div></div>;
+    }
     // (A countdown for the person, by the device's clock, to the chain's figure. It decides nothing: what
     // waits goes on the chain's word or the person's.)
     const seconds = Math.max(0, Math.ceil(((batch.retry ? expiry(batch.work) : dueAt(batch)) - now) / 1000));

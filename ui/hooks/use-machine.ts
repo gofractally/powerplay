@@ -259,15 +259,21 @@ export function useMachine(plugin: PowerPlayPlugin | null, practice = false) {
      */
     const liveWork = useCallback(
         async (plugin: PowerPlayPlugin, user: string, signal: AbortSignal): Promise<{ work: Work; first: bigint } | null> => {
+            // A completed query with no mining state is a valid local-only
+            // network. Don't wait for an account or round on every pull.
+            const play = await shown(() => playNow.current.data, signal, 1_500);
+            if (!play?.state) {
+                if (playNow.current.error) throw new Error(playNow.current.error);
+                return null;
+            }
             const me = await shown(() => {
                 const me = ownNow.current.data?.me ?? undefined;
                 return me?.account === user ? me : undefined;
             }, signal, 1_500);
-            const state = await shown(() => playNow.current.data?.state ?? undefined, signal, 1_500);
+            const state = playNow.current.data?.state;
             if (!me || !state) {
                 const error = ownNow.current.error ?? playNow.current.error;
                 if (error) throw new Error(error);
-                if (playNow.current.data && !playNow.current.data.state) throw new Error(NOT_STARTED);
                 return null;
             }
             const pick = () => roundToMine(playNow.current.data?.latest, Date.now());
@@ -389,12 +395,12 @@ export function useMachine(plugin: PowerPlayPlugin | null, practice = false) {
                     const timeout = setTimeout(() => giveUp.abort(), TICKET_MS);
                     const either = AbortSignal.any([signal, giveUp.signal]);
                     try {
-                        setNetworkIssue("");
                         ticket = await Promise.race([
                             liveWork(live, current.user, either),
                             new Promise<null>((resolve) => either.addEventListener("abort", () => resolve(null), { once: true })),
                         ]);
                         signal.throwIfAborted();
+                        if (ticket) setNetworkIssue("");
                         // Wins of another round wait: they go first, and this pull plays locally.
                         const first = waiting.current;
                         if (ticket && first && (first.work.ticket !== ticket.work.ticket || first.winners.length >= MAX_BATCH)) {
@@ -528,7 +534,7 @@ export function useMachine(plugin: PowerPlayPlugin | null, practice = false) {
         busy: phase !== "idle",
         /** The points of the reels' own game: the account's on this device, or this visit's where nobody is signed in. */
         points: counts.points,
-        localOnly: !account || localOnly,
+        localOnly: !account || localOnly || (!!play.data && !play.data.state),
         networkIssue,
         sessionUnits: counts.shares + (pending?.units ?? 0),
         pending,

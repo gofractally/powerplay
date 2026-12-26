@@ -81,6 +81,7 @@ export function Cabinet({ miner, audio, paused }: Props) {
         if (paused || !ready) return;
         if (busy) return stop();
         if (!allowed.current) {
+            transport.current?.drag(0);
             if (!consent.current?.open) consent.current?.showModal();
             return;
         }
