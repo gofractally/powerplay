@@ -1,0 +1,4 @@
+{
+    "entry": "tests/web.ts",
+    "artifacts": ["site/miner.wasm"]
+}

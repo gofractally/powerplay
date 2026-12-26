@@ -2,6 +2,12 @@
 
 A standalone PsiDE example for WebAssembly proof of work. The browser presents a reel game. The same project builds the site, background worker, miner module, client plugin, on-chain service and query service.
 
+## Run this checkout’s tests
+
+In a version of PsiDE with the **Tests** view, choose **Open from GitHub** and enter **gofractally/powerplay**. On Mac, choose **Clone with Git**. From the editor, open **Tests**, select this checkout under **Workspace** and choose **Run all**. Choose **Discover** to run an individual suite or case. PsiDE reads [the test manifest](tests/pside.json) and the tests from this checkout. No example bundle or deployment is required.
+
+The 78 cases include the Wasm miner. The first run compiles the miner from this checkout. The tests use local inputs and submit no mining work to a network.
+
 ## Open in PsiDE
 
 1. Use a PsiDE distribution containing the units SDK pinned in `pside.lock`, with web, query and WebAssembly worker support.
