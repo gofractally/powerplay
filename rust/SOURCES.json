@@ -1,0 +1,70 @@
+{
+  "repository": "https://github.com/gofractally/psibase",
+  "base": "dcea9c728f779e3fd1c2b515b4c639d3470f5dba",
+  "localChanges": [
+    "packages/user/PowerPlay/service/src/lib.rs",
+    "packages/user/PowerPlay/service/src/tests.rs"
+  ],
+  "sources": {
+    "rust/powerplay-generator/src/emit.rs": {
+      "source": "packages/user/PowerPlay/generator/src/emit.rs",
+      "sha256": "650e6ea0f9e1a5e24d3847e455a8129048024eca0710a41a5d382ce5a8187bf2"
+    },
+    "rust/powerplay-generator/src/lib.rs": {
+      "source": "packages/user/PowerPlay/generator/src/lib.rs",
+      "sha256": "1b586d3f54b542694f1469f96360305d1854f9867b1e3e06ef9710dffe5a1ae0"
+    },
+    "rust/powerplay-generator/src/reference.rs": {
+      "source": "packages/user/PowerPlay/generator/src/reference.rs",
+      "sha256": "de32a69af01f2d3084a85834d18f1ec30063c84a751538b5026c716d7227ec1c"
+    },
+    "rust/powerplay-generator/src/sha.rs": {
+      "source": "packages/user/PowerPlay/generator/src/sha.rs",
+      "sha256": "e12658a57503958e7887899b6f77e3615ed850972a1bfb5214e027a1278bcbe0"
+    },
+    "rust/powerplay-core/src/lib.rs": {
+      "source": "packages/user/PowerPlay/core/src/lib.rs",
+      "sha256": "8e201df12b3949a1784399a6d512fc7715a92397802ab6dee0b15d6587c4b110"
+    },
+    "rust/pwp/src/lib.rs": {
+      "source": "packages/user/PowerPlay/service/src/lib.rs",
+      "sha256": "843fe142de5ada491c9d91bf8dbf73aeb7731f29104be340053fc0b1eebbd990"
+    },
+    "rust/pwp/src/tests.rs": {
+      "source": "packages/user/PowerPlay/service/src/tests.rs",
+      "sha256": "93a88e2c13deb52ac29c220326acb9a91076618ed7cb923dfc317ffe2e2897d3"
+    },
+    "rust/r-pwp/src/lib.rs": {
+      "source": "packages/user/PowerPlay/query-service/src/lib.rs",
+      "sha256": "350cc167bd80a00a100ea5c0195f969c5f75e28e609acfb96feea446a7549581"
+    },
+    "rust/powerplay-client-api/schema.bin": {
+      "source": "packages/user/PowerPlay/client-plugin/api/schema.bin",
+      "sha256": "e3e44899de08863aa7ff6a907201211644322743bdf8c49e98aa3c6821dacdf4"
+    },
+    "rust/powerplay-client-api/src/lib.rs": {
+      "source": "packages/user/PowerPlay/client-plugin/api/src/lib.rs",
+      "sha256": "31901e103154a315329f38836770c12a5666b9c2a673644a3f074494b6b2a379"
+    },
+    "rust/powerplay-client-api/src/live.rs": {
+      "source": "packages/user/PowerPlay/client-plugin/api/src/live.rs",
+      "sha256": "d098b3f52c5ce26fa5fc4c10434603a1e7572dcd7f17820d0390085f9d56fdbf"
+    },
+    "rust/powerplay-client-plugin/src/lib.rs": {
+      "source": "packages/user/PowerPlay/client-plugin/src/lib.rs",
+      "sha256": "a38a2c5a4ed57b037f20481c04f915e4a7ca776f41571f06b0b51e404477573d"
+    },
+    "rust/powerplay-client-plugin/src/picture.rs": {
+      "source": "packages/user/PowerPlay/client-plugin/src/picture.rs",
+      "sha256": "bb586e054171991ac0d9d1891a6cfb836359ee34016c0bd5938541a882f25e7e"
+    },
+    "rust/powerplay-client-plugin/src/query.rs": {
+      "source": "packages/user/PowerPlay/client-plugin/src/query.rs",
+      "sha256": "bc6813fd2572f6359dfe8ae58e03a26a1ce6ca5bf7b9ba5bffcc72c5b4e2a259"
+    },
+    "rust/powerplay-miner/src/lib.rs": {
+      "source": "packages/user/PowerPlay/miner/src/lib.rs",
+      "sha256": "897c7cd0e728cbb5d65fb721dc334b3a7d44774968f1be4f331c2772059be931"
+    }
+  }
+}

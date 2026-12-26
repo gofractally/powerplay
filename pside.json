@@ -1,0 +1,94 @@
+{
+  "name": "PoWer Play",
+  "format": "units-v1",
+  "entry": "ui/main.tsx",
+  "units": [
+    {
+      "name": "powerplay-generator",
+      "root": "rust/powerplay-generator",
+      "role": "library",
+      "dependencies": [
+        "wasm_encoder"
+      ]
+    },
+    {
+      "name": "powerplay-core",
+      "root": "rust/powerplay-core",
+      "role": "library",
+      "dependencies": [
+        "psio",
+        "psibase",
+        "serde",
+        "psibase_user_workspace_hack"
+      ]
+    },
+    {
+      "name": "pwp",
+      "root": "rust/pwp",
+      "role": "service",
+      "dependencies": [
+        "powerplay-core",
+        "powerplay-generator",
+        "psio",
+        "psibase",
+        "psibase_service",
+        "psibase_macros",
+        "async_graphql",
+        "serde",
+        "psibase_user_workspace_hack"
+      ]
+    },
+    {
+      "name": "r-pwp",
+      "root": "rust/r-pwp",
+      "role": "query",
+      "dependencies": [
+        "pwp",
+        "psio",
+        "psibase",
+        "psibase_service",
+        "serde",
+        "serde_json",
+        "psibase_user_workspace_hack"
+      ]
+    },
+    {
+      "name": "powerplay-client-api",
+      "root": "rust/powerplay-client-api",
+      "role": "library",
+      "dependencies": [
+        "psio",
+        "psibase_client_plugin"
+      ]
+    },
+    {
+      "name": "powerplay-client-plugin",
+      "root": "rust/powerplay-client-plugin",
+      "role": "plugin",
+      "dependencies": [
+        "psio",
+        "psibase",
+        "psibase_client_plugin",
+        "powerplay-client-api",
+        "powerplay-core",
+        "event_wire",
+        "serde",
+        "serde_json"
+      ]
+    },
+    {
+      "name": "powerplay-miner",
+      "root": "rust/powerplay-miner",
+      "role": "worker",
+      "dependencies": [
+        "powerplay-generator"
+      ],
+      "output": "site/miner.wasm"
+    }
+  ],
+  "web": {
+    "workers": {
+      "worker.js": "ui/miner/worker.ts"
+    }
+  }
+}

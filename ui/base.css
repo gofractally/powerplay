@@ -1,0 +1,16 @@
+/* The page owns its typography, layout and controls. Home supplies the account menu. */
+*, ::before, ::after { box-sizing: border-box; border: 0 solid; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body, h1, h2, h3, h4, p, dl, dd, ol, ul { margin: 0; padding: 0; }
+body { background: #06120f; }
+button { margin: 0; padding: 0; font: inherit; color: inherit; background: transparent; text-transform: none; }
+button:disabled { cursor: default; }
+img, svg, canvas { display: block; vertical-align: middle; }
+table { border-collapse: collapse; text-indent: 0; }
+th { font-weight: inherit; }
+th, td { padding: 0; }
+strong, b { font-weight: bolder; }
+.permission h2 { color: var(--cream); font-size: 23px; line-height: 1.2; }
+.permission article > div { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.permission button { padding: 8px 13px; border-radius: 9px; color: var(--gold); }
+.permission button:last-child { background: var(--gold); color: #18150d; font-weight: bold; }

@@ -1,0 +1,8 @@
+{
+  "name": "PoWer Play",
+  "summary": "Run WebAssembly in the browser, try for points and explore rounds on a network with a funded reward pool.",
+  "category": "games",
+  "links": {
+    "source": "https://github.com/gofractally/powerplay"
+  }
+}
