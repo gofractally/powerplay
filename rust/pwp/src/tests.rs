@@ -321,7 +321,9 @@ fn a_win_is_checked_by_calling_the_rounds_program_and_paid_from_the_pot(
     assert_eq!(round.window, window);
     assert_eq!(round.difficulty, MIN_DIFFICULTY);
     assert_eq!(round.program, psibase::sha256(&generate(&round.seed)));
-    assert_eq!(t.code(program), Some(round.program));
+    assert_eq!(round.stored_program, psibase::sha256(&psibase::code_not_compressed(&generate(&round.seed))));
+    assert_ne!(round.stored_program, round.program);
+    assert_eq!(t.code(program), Some(round.stored_program));
     assert_eq!(t.code(program_account(MINE, window + 1)), None);
     assert!(!accounts::Wrapper::push_from(&chain, alice)
         .exists(program)
@@ -580,10 +582,10 @@ fn only_the_service_installs_a_rounds_program(chain: psibase::Chain) -> Result<(
     // A program that says every number wins is not hard to write: this
     // one is the program of another seed, which is as good a stand-in.
     let other = generate(&[9; 32]);
-    let other_hash = psibase::sha256(&other);
+    let other_hash = psibase::sha256(&psibase::code_not_compressed(&other));
     let consent = |sender, hash| setcode::Wrapper::pack_from(sender).authCode(program, hash, 0, 0);
     let install = |sender, code: &Vec<u8>| {
-        setcode::Wrapper::pack_from(sender).setCode(program, 0, 0, code.clone())
+        setcode::Wrapper::pack_from(sender).setCode(program, 0, 0, code.len() as u32, psibase::code_not_compressed(code))
     };
 
     // Bob cannot install it, cannot consent to it, and cannot use the
@@ -599,7 +601,7 @@ fn only_the_service_installs_a_rounds_program(chain: psibase::Chain) -> Result<(
         not_bobs
     );
     assert_eq!(
-        refused(vec![consent(MINE, round.program), install(bob, &other)]),
+        refused(vec![consent(MINE, round.stored_program), install(bob, &other)]),
         no_consent
     );
     // Nor can he make the sub-account an account, to send as it.
@@ -611,7 +613,7 @@ fn only_the_service_installs_a_rounds_program(chain: psibase::Chain) -> Result<(
         )]),
         "Subaccounts can only be created by the primary account"
     );
-    assert_eq!(t.code(program), Some(round.program));
+    assert_eq!(t.code(program), Some(round.stored_program));
     assert_eq!(t.submit(alice, window, &[wins[0].0]), Ok(wins[0].1));
 
     // THE HASH IS COMPARED. Whoever controls the service's own account
@@ -656,8 +658,8 @@ fn a_round_takes_wins_through_the_next_window_by_its_own_program(
     assert_eq!(second.window, w + 1);
     assert_ne!(second.seed, first.seed);
     assert_ne!(program_account(MINE, w), program_account(MINE, w + 1));
-    assert_eq!(t.code(program_account(MINE, w)), Some(first.program));
-    assert_eq!(t.code(program_account(MINE, w + 1)), Some(second.program));
+    assert_eq!(t.code(program_account(MINE, w)), Some(first.stored_program));
+    assert_eq!(t.code(program_account(MINE, w + 1)), Some(second.stored_program));
     let late = t.wins(&second, bob, 0, 2);
     // In one transaction: alice's late win of the first round, bob's of the second.
     assert_eq!(
@@ -690,7 +692,7 @@ fn a_round_takes_wins_through_the_next_window_by_its_own_program(
     );
     assert_eq!(t.submit(bob, w + 1, &[late[1].0]), Ok(late[1].1));
     let third = t.open(alice);
-    assert_eq!(t.code(program_account(MINE, w + 2)), Some(third.program));
+    assert_eq!(t.code(program_account(MINE, w + 2)), Some(third.stored_program));
     assert_eq!(program_account(MINE, w + 2), program_account(MINE, w));
     assert_eq!(
         t.submit(alice, w, &[early[3].0]),

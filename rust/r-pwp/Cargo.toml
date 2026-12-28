@@ -1,0 +1,18 @@
+[package]
+name = "r-pwp"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pwp = { path = "../pwp" }
+psio = "*"
+psibase = "*"
+psibase_service = "*"
+serde = "*"
+serde_json = "*"
+psibase_user_workspace_hack = "*"

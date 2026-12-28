@@ -1,5 +1,6 @@
 // Only the tests and their subject modules are loaded. No app, worker or service is started.
 import { once } from "./spec";
+import "./launch.test";
 import "./counts.test";
 import "./rounds.test";
 import "./waiting.test";

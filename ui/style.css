@@ -556,3 +556,7 @@
     .batch-line button { padding: 6px 9px }
     .winners div { font-size: 12px }
 }
+
+.offline.preview { max-width: 32rem; margin: 10vh auto; font-family: system-ui, sans-serif }
+.offline.preview h1 { color: var(--gold); letter-spacing: .02em }
+.offline.preview p { margin-top: .8rem }

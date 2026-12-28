@@ -4,7 +4,7 @@ A standalone PsiDE example for WebAssembly proof of work. The browser presents a
 
 ## Run this checkout’s tests
 
-In a version of PsiDE with the **Tests** view, choose **Open from GitHub** and enter **gofractally/powerplay**. On Mac, choose **Clone with Git**. From the editor, open **Tests**, select this checkout under **Workspace** and choose **Run all**. Choose **Discover** to run an individual suite or case. PsiDE reads [the test manifest](tests/pside.json) and the tests from this checkout. No example bundle or deployment is required.
+Open the `gofractally/powerplay` checkout in PsiDE and choose **Tests** → **Run all**. From the same folder, run `psidk test .` or list cases with `psidk test . --list`. Both runners use [tests/suite.json](tests/suite.json) and the sources in this checkout. No deployment is required.
 
 The 78 cases include the Wasm miner. The first run compiles the miner from this checkout. The tests use local inputs and submit no mining work to a network.
 
@@ -19,17 +19,18 @@ The app uses `@pwp` for the service and `@pwp+1` for queries. Use a fresh develo
 
 ## Local build
 
-Set `APP` to the absolute path to PsiDE.app and run from the source folder. Choose a new output directory.
+Install the [PsiSDK](https://github.com/gofractally/psisdk) matching [pside.lock](pside.lock) and put `psidk` on your PATH. From this directory, choose a fresh output path outside the checkout.
 
 ```sh
-R="$APP/Contents/Resources"
-"$R/runtime/node" "$R/lib/PsiDE/pside.mjs" build . --clean --out ../powerplay-release
-"$R/runtime/node" "$R/lib/PsiDE/pside.mjs" verify ../powerplay-release --report json
+psidk deps check .
+psidk test .
+psidk build . --profile release --out ../powerplay-release
+psidk verify ../powerplay-release --report json
 ```
 
 ## What to inspect
 
-- `pside.json` declares the Rust compilation order, web entry point and worker. The SDK supplies pinned libraries, a WebAssembly compiler, SWC and Rollup.
+- `app.toml` declares the Rust targets, web entry point and worker. The SDK supplies pinned libraries, a WebAssembly compiler, SWC and Rollup.
 - `ui/` holds the React interface, prepared queries and worker source. `site/` supplies the page, policy, typefaces and cabinet artwork.
 - `rust/powerplay-generator` and `rust/powerplay-miner` build the round program and the browser module. The miner runs only after consent. A spin uses CPU time and battery. Stop a spin or hide the page to end it.
 - `rust/pwp` validates proofs and assigns shares of a funded round. The application hooks include `workRound`, `workAt`, `proveWork`, `awardWork` and `pruneWork`. Each application must authenticate its own participants, define unique challenges and enforce its own reward policy.

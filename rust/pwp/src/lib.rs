@@ -101,8 +101,10 @@ pub mod tables {
         pub window: u32,
         pub seed: Hash,
         pub difficulty: u8,
-        /// The SHA-256 of the round's program.
+        /// Hash of the raw module reproduced by browser miners.
         pub program: Hash,
+        /// Hash of the exact stream approved by SetCode and installed on the node.
+        pub stored_program: Hash,
         /// Fixed when the round opened.
         pub token: u32,
         pub pot: u64,
@@ -503,14 +505,17 @@ pub mod service {
         let code = generate(&seed);
         let program = sha256(&code);
         let account = program_account(get_service(), now.window);
-        SetCode::call().authCode(account, program, 0, 0);
-        SetCode::call().setCode(account, 0, 0, code);
+        let stored = psibase::code_not_compressed(&code);
+        let stored_program = sha256(&stored);
+        SetCode::call().authCode(account, stored_program, 0, 0);
+        SetCode::call().setCode(account, 0, 0, code.len() as u32, stored);
         rounds
             .put(&Round {
                 window: now.window,
                 seed,
                 difficulty,
                 program,
+                stored_program,
                 token: state.token,
                 pot: state.pot,
                 weight: 0,
@@ -633,7 +638,7 @@ pub mod service {
     fn run_program(round: &Round, inputs: &[u8], count: usize) -> Vec<u8> {
         let program = program_account(get_service(), round.window);
         require(
-            installed(program) == round.program,
+            installed(program) == round.stored_program,
             "the round's program is not installed",
         );
         let mut answer = vec![0u8; count * OUTPUT_BYTES];

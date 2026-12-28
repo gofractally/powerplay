@@ -1,0 +1,20 @@
+account = "pwp"
+
+[service]
+source = "rust/pwp"
+
+[query]
+source = "rust/r-pwp"
+
+[plugin]
+source = "rust/powerplay-client-plugin"
+
+[pages]
+source = "site"
+entry = "ui/main.tsx"
+
+[pages.policy]
+script-src = "'self' 'wasm-unsafe-eval'"
+img-src = "'self' data: profiles.{{root}}/avatar/ tokens.{{root}}/icon/ branding.{{root}}"
+connect-src = "'self' profiles.{{root}} tokens.{{root}}"
+worker-src = "'self'"

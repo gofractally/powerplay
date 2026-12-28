@@ -28,11 +28,19 @@
     },
     "rust/pwp/src/lib.rs": {
       "source": "packages/user/PowerPlay/service/src/lib.rs",
-      "sha256": "843fe142de5ada491c9d91bf8dbf73aeb7731f29104be340053fc0b1eebbd990"
+      "sha256": "c0a0c427c77c618e82f823b6b57a418581cea156780fd39f12246a9048f31b46",
+      "priorSha256": "843fe142de5ada491c9d91bf8dbf73aeb7731f29104be340053fc0b1eebbd990",
+      "adaptations": [
+        "Keep the original program digest for the miner and check the stored code digest of the installed program against the pinned code format."
+      ]
     },
     "rust/pwp/src/tests.rs": {
       "source": "packages/user/PowerPlay/service/src/tests.rs",
-      "sha256": "93a88e2c13deb52ac29c220326acb9a91076618ed7cb923dfc317ffe2e2897d3"
+      "sha256": "2bad8795adaab4bd4a7993438cb937ca02df27d48c9694eff0e86065f4c471a2",
+      "priorSha256": "93a88e2c13deb52ac29c220326acb9a91076618ed7cb923dfc317ffe2e2897d3",
+      "adaptations": [
+        "Exercise both program digests and pass inflated size and stored code to the pinned setCode interface."
+      ]
     },
     "rust/r-pwp/src/lib.rs": {
       "source": "packages/user/PowerPlay/query-service/src/lib.rs",
