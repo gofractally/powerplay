@@ -44,7 +44,7 @@ pub const TOO_MANY: &str = "at most 16 rounds are read in one query";
 mod service {
     use crate::{MAX_HELD, MAX_PAID, MAX_ROUNDS};
     use psibase::services::http_server;
-    use psibase::services::tokens::Wrapper as Tokens;
+    use tokens_service::Wrapper as Tokens;
     use psibase::*;
     use pwp::tables;
 
@@ -156,7 +156,7 @@ mod service {
             Some(State {
                 token: state.token,
                 label: token.as_ref().map_or(String::new(), |row| {
-                    psibase::services::tokens::label_of(state.token, row.issuer)
+                    tokens_service::label_of(state.token, row.issuer)
                 }),
                 precision: token.map_or(0, |row| row.precision),
                 pot: state.pot,
