@@ -18,7 +18,7 @@ use powerplay_generator::{generate, MAX_INPUTS, OUTPUT_BYTES};
 use psibase::services::accounts::{self, NewAccountMode};
 use psibase::services::setcode;
 use psibase::services::token_types::Precision;
-use psibase::services::tokens::{self, Address};
+use tokens_service::{self as tokens, Address};
 use psibase::*;
 use serde_json::{json, Value};
 

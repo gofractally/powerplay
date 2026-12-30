@@ -302,7 +302,7 @@ pub mod service {
     };
     use powerplay_generator::{generate, INPUT_BYTES, OUTPUT_BYTES};
     use psibase::services::setcode::Wrapper as SetCode;
-    use psibase::services::tokens::{Address, Wrapper as Tokens};
+    use tokens_service::{Address, Wrapper as Tokens};
     use psibase::*;
 
     fn require(holds: bool, otherwise: &str) {
