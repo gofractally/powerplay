@@ -34,7 +34,9 @@ use api::ApiHandler;
 use picture::{Change, Part};
 use powerplay_core::{closed, MAX_BATCH};
 use psibase_client_plugin::table::Table;
-use psibase_client_plugin::{self as pcp, envelope, host, kind, live::Live, Error, Result};
+use psibase_client_plugin::{
+    self as pcp, envelope, host, kind, live::Live, method, Error, MethodNumber, Result,
+};
 use psio::{JsonText, PsszPack, PsszUnpack, ToPsszSchema};
 
 /// THE WINS OF AN ACCOUNT THAT WAIT TO BE SENT: those of one round, as
@@ -114,7 +116,7 @@ fn signed_in() -> Result<String> {
 
 /// These actions of the service, as one transaction. Its id. `change`
 /// shows at once as not yet confirmed; then as the chain says.
-async fn act(actions: Vec<(&str, Vec<u8>)>, change: Change) -> Result<String> {
+async fn act(actions: Vec<(MethodNumber, Vec<u8>)>, change: Change) -> Result<String> {
     let mut transaction = host::transaction();
     for (method, data) in actions {
         transaction.add(method, data);
@@ -123,7 +125,7 @@ async fn act(actions: Vec<(&str, Vec<u8>)>, change: Change) -> Result<String> {
     match transaction.submit().await {
         Ok(applied) => {
             picture::confirm(change, applied.block.clone());
-            Ok(applied.id)
+            Ok(applied.id.map(psio::to_hex_lower).unwrap_or_default())
         }
         Err(error) => {
             picture::drop_change(change);
@@ -156,7 +158,7 @@ impl ApiHandler for PowerPlay {
         own_view_only()?;
         signed_in()?;
         // The service's `open()`.
-        act(vec![("open", psio::to_pssz(&()))], Change::Other).await
+        act(vec![(method!("open"), psio::to_pssz(&()))], Change::Other).await
     }
 
     async fn submit(&self, window: u32, nonces: Vec<u64>) -> Result<String> {
@@ -171,7 +173,7 @@ impl ApiHandler for PowerPlay {
             next: last.saturating_add(1),
         };
         // The service's `submit(window, nonces)`.
-        act(vec![("submit", psio::to_pssz(&(window, nonces)))], change).await
+        act(vec![(method!("submit"), psio::to_pssz(&(window, nonces)))], change).await
     }
 
     async fn collect(&self) -> Result<String> {
@@ -186,7 +188,7 @@ impl ApiHandler for PowerPlay {
         }
         // The service's `collect()`. Which rounds are closed is judged
         // there, at the block's time: no clock is read here.
-        act(vec![("collect", psio::to_pssz(&()))], Change::Collecting).await
+        act(vec![(method!("collect"), psio::to_pssz(&()))], Change::Collecting).await
     }
 
     async fn keep(&self, window: u32, since: u64, wins: Vec<api::Win>) -> Result<()> {
@@ -307,7 +309,7 @@ async fn evaluate(query: &[u8], reader: &picture::Reader) -> Result<Live> {
 }
 
 psibase_client_plugin::export! {
-    contract: 2,
+    contract: 4,
     interfaces: [api::api::Tag],
     tables: [Kept, Counted],
     dispatch: |m: psibase_client_plugin::Incoming| async move {
