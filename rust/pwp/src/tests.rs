@@ -941,9 +941,11 @@ fn collect_pays_what_the_blocks_time_says_is_closed_and_nothing_before(
 /// fuel bought for each of `who`.
 fn billing_on(chain: &Chain, who: &[AccountNumber]) {
     use psibase::services::tokens::{TokenSettings, STATE_ACCEPT};
-    use psibase::services::virtual_server::{self, fuel_address};
+    use psibase::services::virtual_server::{self, KIND_FUEL};
     use psibase::tester::PRODUCER_ACCOUNT;
     type Billing = virtual_server::Wrapper;
+    // Where an account's fuel is: the escrow the billing account holds for it.
+    let fuel_address = |account: AccountNumber| Address::held(Billing::SERVICE, account, KIND_FUEL);
     let (issuer, fees) = (account!("issuer"), account!("fees"));
     for name in [issuer, fees] {
         chain.new_account(name).unwrap();
@@ -1015,7 +1017,7 @@ fn billing_on(chain: &Chain, who: &[AccountNumber]) {
     );
     pay(
         PRODUCER_ACCOUNT,
-        fuel_address(PRODUCER_ACCOUNT, None),
+        fuel_address(PRODUCER_ACCOUNT),
         buffer,
     );
     chain
@@ -1024,7 +1026,7 @@ fn billing_on(chain: &Chain, who: &[AccountNumber]) {
         .get()
         .unwrap();
     for account in who {
-        pay(PRODUCER_ACCOUNT, fuel_address(*account, None), 10_000_0000);
+        pay(PRODUCER_ACCOUNT, fuel_address(*account), 10_000_0000);
     }
 }
 
@@ -1548,7 +1550,7 @@ fn only_the_service_starts_mining_and_sets_the_pot(
         err0(Wrapper::push_from(&chain, MINE).setLeast(14)),
         "mining has not been started"
     );
-    // This chain bills in no token: the package's own start did nothing, and says so.
+    // Nobody bills on this chain: the package's own start did nothing, and says so.
     assert!(!Wrapper::push_from(&chain, MINE)
         .startFaucet(POT, 12)
         .get()?);

@@ -389,14 +389,20 @@ pub mod service {
     /// STARTS MINING IN THE TOKEN THE NETWORK BILLS IN, as `start`, and
     /// has this account accept deposits of it. Answers whether it
     /// started anything: it does nothing, with no error, where mining
-    /// has been started or the network bills in no token yet, so it is
-    /// safe in a package's postinstall and postboot both.
+    /// has been started, where nobody bills on the network, or where
+    /// the account that bills names no token yet, so it is safe in a
+    /// package's postinstall and postboot both.
+    ///
+    /// Who bills is asked of `transact` (`getBillingService`; the null
+    /// account: nobody), and the token of that account, by the resource
+    /// service's interface: no billing account is named here.
     ///
     /// Emits `Pot` (public) where it started.
     #[action]
     fn startFaucet(pot: u64, difficulty: u8) -> bool {
         use psibase::services::tokens::STATE_ACCEPT;
-        use psibase::services::virtual_server::Wrapper as VirtualServer;
+        use psibase::services::transact::Wrapper as Transact;
+        use psibase::services::virtual_server::Wrapper as Billing;
         require(
             get_sender() == get_service(),
             "only the service's own account starts mining",
@@ -404,7 +410,11 @@ pub mod service {
         if StateTable::new().get_index_pk().get(&()).is_some() {
             return false;
         }
-        let Some(token) = VirtualServer::call().get_billing_token() else {
+        let bills = Transact::call().getBillingService();
+        if bills.value == 0 {
+            return false;
+        }
+        let Some(token) = Billing::call_to(bills).get_billing_token() else {
             return false;
         };
         Tokens::call().accept(token);
