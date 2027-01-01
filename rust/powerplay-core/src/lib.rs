@@ -155,7 +155,7 @@ pub fn round_seed(chain: &Hash, window: u32, head: &Hash, parent: &Hash) -> Hash
     bytes.extend_from_slice(&window.to_le_bytes());
     bytes.extend_from_slice(head);
     bytes.extend_from_slice(parent);
-    psibase::sha256(&bytes)
+    psibase::sha256(&bytes).0
 }
 
 /// Whose tries, in which round.
@@ -194,7 +194,7 @@ impl Ticket {
         let mut bytes = self.message(FINAL, nonce);
         bytes.extend_from_slice(&low.to_le_bytes());
         bytes.extend_from_slice(&high.to_le_bytes());
-        psibase::sha256(&bytes)
+        psibase::sha256(&bytes).0
     }
 }
 

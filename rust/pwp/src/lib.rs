@@ -284,7 +284,7 @@ pub fn app_ticket_seed(
     bytes.extend_from_slice(&app.value.to_le_bytes());
     bytes.extend_from_slice(scope);
     bytes.extend_from_slice(challenge);
-    psibase::sha256(&bytes)
+    psibase::sha256(&bytes).0
 }
 
 #[psibase::service(
@@ -333,8 +333,8 @@ pub mod service {
             .unwrap();
         Now {
             window: window_of(status.current.time.ticks()),
-            chain: status.chainId,
-            head: status.head.map_or([0; 32], |head| head.blockId),
+            chain: status.chainId.0,
+            head: status.head.map_or([0; 32], |head| head.blockId.0),
         }
     }
 
@@ -343,7 +343,7 @@ pub mod service {
         let native = KvHandle::new(DbId::Native, &[], KvMode::Read);
         kv_get::<CodeRow, _>(&native, &code_key(account))
             .unwrap()
-            .map_or([0; 32], |row| row.codeHash)
+            .map_or([0; 32], |row| row.codeHash.0)
     }
 
     fn begin(token: u32, pot: u64, difficulty: u8) {
@@ -503,11 +503,11 @@ pub mod service {
         }
         let seed = round_seed(&now.chain, now.window, &now.head, &parent);
         let code = generate(&seed);
-        let program = sha256(&code);
+        let program = sha256(&code).0;
         let account = program_account(get_service(), now.window);
         let stored = psibase::code_not_compressed(&code);
-        let stored_program = sha256(&stored);
-        SetCode::call().authCode(account, stored_program, 0, 0);
+        let stored_program = sha256(&stored).0;
+        SetCode::call().authCode(account, stored_program.into(), 0, 0);
         SetCode::call().setCode(account, 0, 0, code.len() as u32, stored);
         rounds
             .put(&Round {

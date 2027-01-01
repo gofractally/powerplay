@@ -133,7 +133,7 @@ impl T<'_> {
         self.chain
             .kv_get::<CodeRow, _>(CodeRow::DB, &code_key(account))
             .unwrap()
-            .map(|row| row.codeHash)
+            .map(|row| row.codeHash.0)
             .filter(|hash| *hash != [0; 32])
     }
     /// `sender` opens the round of this window: the window, and its row.
@@ -155,7 +155,7 @@ impl T<'_> {
             difficulty: round.difficulty,
             owner: account.value,
         };
-        let mut reference = Reference::new(&round.seed, psibase::sha256);
+        let mut reference = Reference::new(&round.seed, |page| psibase::sha256(page).0);
         (from..)
             .filter_map(|nonce| {
                 let (low, high) = reference.run(ticket.input(nonce));
@@ -172,7 +172,7 @@ impl T<'_> {
             difficulty: round.difficulty,
             owner: account.value,
         };
-        let mut reference = Reference::new(&round.seed, psibase::sha256);
+        let mut reference = Reference::new(&round.seed, |page| psibase::sha256(page).0);
         (from..)
             .find(|nonce| {
                 let (low, high) = reference.run(ticket.input(*nonce));
@@ -491,7 +491,7 @@ fn question(seed: &Hash, inputs: &[u64]) -> (Vec<u8>, Vec<u8>) {
             .iter()
             .flat_map(|input| input.to_le_bytes())
             .collect(),
-        Reference::new(seed, psibase::sha256).call(inputs),
+        Reference::new(seed, |page| psibase::sha256(page).0).call(inputs),
     )
 }
 
@@ -582,8 +582,8 @@ fn only_the_service_installs_a_rounds_program(chain: psibase::Chain) -> Result<(
     // A program that says every number wins is not hard to write: this
     // one is the program of another seed, which is as good a stand-in.
     let other = generate(&[9; 32]);
-    let other_hash = psibase::sha256(&psibase::code_not_compressed(&other));
-    let consent = |sender, hash| setcode::Wrapper::pack_from(sender).authCode(program, hash, 0, 0);
+    let other_hash = psibase::sha256(&psibase::code_not_compressed(&other)).0;
+    let consent = |sender, hash: Hash| setcode::Wrapper::pack_from(sender).authCode(program, hash.into(), 0, 0);
     let install = |sender, code: &Vec<u8>| {
         setcode::Wrapper::pack_from(sender).setCode(program, 0, 0, code.len() as u32, psibase::code_not_compressed(code))
     };
@@ -1979,10 +1979,10 @@ fn app_sample(
         owner: owner.value,
     };
     let scoped = Ticket {
-        seed: psibase::sha256(&input),
+        seed: psibase::sha256(&input).0,
         ..ordinary
     };
-    let mut reference = Reference::new(&round.seed, psibase::sha256);
+    let mut reference = Reference::new(&round.seed, |page| psibase::sha256(page).0);
     let mut digest = |ticket: Ticket, nonce| {
         let (low, high) = reference.run(ticket.input(nonce));
         ticket.digest(nonce, low, high)
@@ -2020,7 +2020,7 @@ fn app_work_round_is_scoped_and_only_real_wins_count(
         owner: u64::MAX - 1,
     };
     let n = 14656573746526027779;
-    let (low, high) = Reference::new(&seed, psibase::sha256).run(ticket.input(n));
+    let (low, high) = Reference::new(&seed, |page| psibase::sha256(page).0).run(ticket.input(n));
     assert_eq!(
         as_hex(ticket.digest(n, low, high)),
         "08f5828df4de9afe7ad5273351decd5849a023d3ab62502477813807003e2bfa"
