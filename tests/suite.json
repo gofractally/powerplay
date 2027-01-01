@@ -3,7 +3,7 @@
     "artifacts": ["site/miner.wasm"],
     "rustTests": {
         "crates": ["powerplay-core", "powerplay-generator", "pwp"],
-        "packages": ["Tokens", "Pwp"],
+        "packages": ["Tokens", "Fuel", "Pwp"],
         "pages": "PwpPages"
     }
 }

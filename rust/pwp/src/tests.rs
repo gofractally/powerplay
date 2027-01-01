@@ -302,7 +302,7 @@ fn setup(chain: &Chain, difficulty: u8) -> Result<T<'_>, psibase::Error> {
     Ok(t)
 }
 
-#[psibase::test_case(packages("Tokens", "Pwp"))]
+#[psibase::test_case(packages("Tokens", "Fuel", "Pwp"))]
 fn a_win_is_checked_by_calling_the_rounds_program_and_paid_from_the_pot(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -495,7 +495,7 @@ fn question(seed: &Hash, inputs: &[u64]) -> (Vec<u8>, Vec<u8>) {
     )
 }
 
-#[psibase::test_case(packages("Tokens", "Pwp"))]
+#[psibase::test_case(packages("Tokens", "Fuel", "Pwp"))]
 fn the_program_on_the_node_answers_as_the_reference(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -570,7 +570,7 @@ fn the_program_on_the_node_answers_as_the_reference(
     Ok(())
 }
 
-#[psibase::test_case(packages("Tokens", "Pwp"))]
+#[psibase::test_case(packages("Tokens", "Fuel", "Pwp"))]
 fn only_the_service_installs_a_rounds_program(chain: psibase::Chain) -> Result<(), psibase::Error> {
     let t = setup(&chain, MIN_DIFFICULTY)?;
     let (alice, bob) = (account!("alice"), account!("bob"));
@@ -632,7 +632,7 @@ fn only_the_service_installs_a_rounds_program(chain: psibase::Chain) -> Result<(
     Ok(())
 }
 
-#[psibase::test_case(packages("Tokens", "Pwp"))]
+#[psibase::test_case(packages("Tokens", "Fuel", "Pwp"))]
 fn a_round_takes_wins_through_the_next_window_by_its_own_program(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -703,7 +703,7 @@ fn a_round_takes_wins_through_the_next_window_by_its_own_program(
     Ok(())
 }
 
-#[psibase::test_case(packages("Tokens", "Pwp"))]
+#[psibase::test_case(packages("Tokens", "Fuel", "Pwp"))]
 fn what_is_no_win_is_refused_whole(chain: psibase::Chain) -> Result<(), psibase::Error> {
     let t = setup(&chain, MIN_DIFFICULTY)?;
     let alice = account!("alice");
@@ -743,7 +743,7 @@ fn what_is_no_win_is_refused_whole(chain: psibase::Chain) -> Result<(), psibase:
     Ok(())
 }
 
-#[psibase::test_case(packages("Tokens", "Pwp"))]
+#[psibase::test_case(packages("Tokens", "Fuel", "Pwp"))]
 fn a_pot_is_shared_by_weight_and_nothing_is_kept_of_a_paid_round(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -850,7 +850,7 @@ fn a_pot_is_shared_by_weight_and_nothing_is_kept_of_a_paid_round(
 
 const NOT_CLOSED: &str = "none of your rounds has closed yet";
 
-#[psibase::test_case(packages("Tokens", "Pwp"))]
+#[psibase::test_case(packages("Tokens", "Fuel", "Pwp"))]
 fn collect_pays_what_the_blocks_time_says_is_closed_and_nothing_before(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -936,16 +936,34 @@ fn collect_pays_what_the_blocks_time_says_is_closed_and_nothing_before(
     Ok(())
 }
 
-/// BILLING ON, as the resource service's own tests turn it on: a billing
+/// BILLING ON, as the billing service's own tests turn it on: a billing
 /// token of its own (not the pot's), the producer's buffer filled, and
-/// fuel bought for each of `who`.
-fn billing_on(chain: &Chain, who: &[AccountNumber]) {
+/// fuel bought for each of `who`. The service that bills is the one the
+/// chain names, which a network's billing package names at its install
+/// (on psinet the package Fuel, the account `fuel`). Gives that account
+/// and the billing token.
+fn billing_on(chain: &Chain, who: &[AccountNumber]) -> (AccountNumber, u32) {
     use psibase::services::tokens::{TokenSettings, STATE_ACCEPT};
     use psibase::services::virtual_server::{self, KIND_FUEL};
-    use psibase::tester::PRODUCER_ACCOUNT;
+    use psibase::tester::{ProposalPusher, PRODUCER_ACCOUNT};
+    use psibase::ServiceWrapper;
     type Billing = virtual_server::Wrapper;
+    let bills = psibase::services::transact::Wrapper::push(chain)
+        .getBillingService()
+        .get()
+        .unwrap();
+    assert_ne!(bills.value, 0, "the chain names no service that bills");
+    // The billing service's own acts, proposed by the producer.
+    let as_billing = || {
+        Billing::with_caller(ProposalPusher {
+            chain,
+            proposer: PRODUCER_ACCOUNT,
+            sender: bills,
+            service: bills,
+        })
+    };
     // Where an account's fuel is: the escrow the billing account holds for it.
-    let fuel_address = |account: AccountNumber| Address::held(Billing::SERVICE, account, KIND_FUEL);
+    let fuel_address = |account: AccountNumber| Address::held(bills, account, KIND_FUEL);
     let (issuer, fees) = (account!("issuer"), account!("fees"));
     for name in [issuer, fees] {
         chain.new_account(name).unwrap();
@@ -988,17 +1006,13 @@ fn billing_on(chain: &Chain, who: &[AccountNumber]) {
     };
     chain.finish_block();
 
-    Billing::push(chain).init().get().unwrap();
-    let session = chain.login(PRODUCER_ACCOUNT, Billing::SERVICE).unwrap();
+    Billing::push_from_to(chain, bills, bills).init().get().unwrap();
+    let session = chain.login(PRODUCER_ACCOUNT, bills).unwrap();
     chain.finish_block();
-    chain
-        .propose::<Billing>(PRODUCER_ACCOUNT, Billing::SERVICE)
-        .init_billing(fees, token)
-        .get()
-        .unwrap();
+    as_billing().init_billing(fees, token).get().unwrap();
     let reply: Value = chain
         .graphql_auth(
-            Billing::SERVICE,
+            bills,
             &format!(
                 r#"query {{ userResources(account: "{PRODUCER_ACCOUNT}") {{ bufferCapacityUnits }} }}"#
             ),
@@ -1020,21 +1034,17 @@ fn billing_on(chain: &Chain, who: &[AccountNumber]) {
         fuel_address(PRODUCER_ACCOUNT),
         buffer,
     );
-    chain
-        .propose::<Billing>(PRODUCER_ACCOUNT, Billing::SERVICE)
-        .enable_billing()
-        .get()
-        .unwrap();
+    as_billing().enable_billing().get().unwrap();
     for account in who {
         pay(PRODUCER_ACCOUNT, fuel_address(*account), 10_000_0000);
     }
+    (bills, token)
 }
 
 /// What `account` has to pay for its transactions with (its fuel, and
 /// what it bought that has not become fuel yet), in the billing token's
 /// smallest unit, asked by the account itself. A query: not billed.
-fn fuel_of(chain: &Chain, account: AccountNumber) -> u64 {
-    let billing = psibase::services::virtual_server::Wrapper::SERVICE;
+fn fuel_of(chain: &Chain, billing: AccountNumber, account: AccountNumber) -> u64 {
     let session = chain.login(account, billing).unwrap();
     let reply: Value = chain
         .graphql_auth(
@@ -1050,18 +1060,42 @@ fn fuel_of(chain: &Chain, account: AccountNumber) -> u64 {
         .unwrap()
 }
 
+// Where the network bills in a token, the package's own start starts
+// mining in that token, once: the account that bills is the one the chain
+// names, and no billing account is named by the service.
+#[psibase::test_case(packages("Tokens", "Fuel", "Pwp"))]
+fn where_the_network_bills_the_faucet_start_mines_in_the_billing_token(
+    chain: psibase::Chain,
+) -> Result<(), psibase::Error> {
+    let (_, token) = billing_on(&chain, &[MINE]);
+    let t = T {
+        chain: &chain,
+        token,
+    };
+    t.said();
+    assert!(Wrapper::push_from(&chain, MINE)
+        .startFaucet(POT, 12)
+        .get()?);
+    assert_eq!(t.said(), vec![(None, PowerPlayUi::Pot { token, pot: POT })]);
+    assert!(!Wrapper::push_from(&chain, MINE)
+        .startFaucet(POT, 12)
+        .get()?);
+    assert_eq!(t.said(), vec![]);
+    Ok(())
+}
+
 // FAULT: a press the service refuses is billed to the sender all the
 // same, so asking before a round has closed costs fuel each time. Shown
 // where the network bills (the resource service on); the same press,
 // once it is taken, is billed like any transaction.
-#[psibase::test_case(packages("Tokens", "Pwp"))]
+#[psibase::test_case(packages("Tokens", "Fuel", "Pwp"))]
 fn where_the_network_bills_a_refused_collect_costs_the_sender_no_fuel(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
     let t = setup(&chain, MIN_DIFFICULTY)?;
     let alice = account!("alice");
-    billing_on(&chain, &[alice]);
-    let fuel = || fuel_of(&chain, alice);
+    let (bills, _) = billing_on(&chain, &[alice]);
+    let fuel = || fuel_of(&chain, bills, alice);
     // What a transaction was billed to store, in billed bytes (added,
     // removed): the node's own count, the same from run to run.
     let stored = |trace: &TransactionTrace| {
@@ -1136,7 +1170,7 @@ fn where_the_network_bills_a_refused_collect_costs_the_sender_no_fuel(
     Ok(())
 }
 
-#[psibase::test_case(packages("Tokens", "Pwp"))]
+#[psibase::test_case(packages("Tokens", "Fuel", "Pwp"))]
 fn collect_takes_eight_rounds_at_a_time_and_one_token(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -1210,7 +1244,7 @@ fn collect_takes_eight_rounds_at_a_time_and_one_token(
     Ok(())
 }
 
-#[psibase::test_case(packages("Tokens", "Pwp"))]
+#[psibase::test_case(packages("Tokens", "Fuel", "Pwp"))]
 fn a_share_the_balance_does_not_cover_waits(chain: psibase::Chain) -> Result<(), psibase::Error> {
     let t = setup(&chain, MIN_DIFFICULTY)?;
     let (alice, issuer) = (account!("alice"), account!("mint"));
@@ -1266,7 +1300,7 @@ fn fill(chain: &psibase::Chain, token: u32, amount: u64) -> Result<(), psibase::
 
 /// WHAT IS EARNED AND NOT YET CLAIMED IS SOMEBODY'S ALREADY: a share is
 /// credited only where the balance covers it ON TOP of all of that.
-#[psibase::test_case(packages("Tokens", "Pwp"))]
+#[psibase::test_case(packages("Tokens", "Fuel", "Pwp"))]
 fn a_share_is_not_credited_from_what_another_has_earned_and_not_claimed(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -1311,7 +1345,7 @@ fn a_share_is_not_credited_from_what_another_has_earned_and_not_claimed(
 
 /// ONE ROUND THE BALANCE DOES NOT COVER DOES NOT KEEP BACK THE OTHERS:
 /// `collect` pays the rounds before it, and that round waits.
-#[psibase::test_case(packages("Tokens", "Pwp"))]
+#[psibase::test_case(packages("Tokens", "Fuel", "Pwp"))]
 fn collect_pays_the_rounds_the_balance_covers_and_the_rest_wait(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -1356,7 +1390,7 @@ fn collect_pays_the_rounds_the_balance_covers_and_the_rest_wait(
 /// longer covers the next round ON TOP of what another has earned and not
 /// claimed. The balance holds two pots; one of them is Bob's already, so
 /// Alice is paid one of her two rounds, and Bob's is still there for him.
-#[psibase::test_case(packages("Tokens", "Pwp"))]
+#[psibase::test_case(packages("Tokens", "Fuel", "Pwp"))]
 fn collect_stops_where_the_rest_of_the_balance_is_what_another_has_earned(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -1409,7 +1443,7 @@ fn collect_stops_where_the_rest_of_the_balance_is_what_another_has_earned(
     Ok(())
 }
 
-#[psibase::test_case(packages("Tokens", "Pwp"))]
+#[psibase::test_case(packages("Tokens", "Fuel", "Pwp"))]
 fn a_rounds_difficulty_and_seed_come_from_the_round_before(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -1479,7 +1513,7 @@ fn a_rounds_difficulty_and_seed_come_from_the_round_before(
     Ok(())
 }
 
-#[psibase::test_case(packages("Tokens", "Pwp"))]
+#[psibase::test_case(packages("Tokens", "Fuel", "Pwp"))]
 fn no_round_is_easier_than_the_least_the_service_sets(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -1518,7 +1552,7 @@ fn no_round_is_easier_than_the_least_the_service_sets(
     Ok(())
 }
 
-#[psibase::test_case(packages("Tokens", "Pwp"))]
+#[psibase::test_case(packages("Tokens", "Fuel", "Pwp"))]
 fn only_the_service_starts_mining_and_sets_the_pot(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -1550,7 +1584,8 @@ fn only_the_service_starts_mining_and_sets_the_pot(
         err0(Wrapper::push_from(&chain, MINE).setLeast(14)),
         "mining has not been started"
     );
-    // Nobody bills on this chain: the package's own start did nothing, and says so.
+    // The service that bills on this chain names no token yet: the package's
+    // own start did nothing, and says so.
     assert!(!Wrapper::push_from(&chain, MINE)
         .startFaucet(POT, 12)
         .get()?);
@@ -1630,7 +1665,7 @@ const NOT_YOURS: &str = "this is answered to the account itself, signed in to Po
 /// earned is answered to that account, signed in to this app, and to
 /// nobody else: not to another account, not to nobody, and not to the
 /// account's session at another app, whose page asks through the node.
-#[psibase::test_case(packages("Tokens", "Pwp"))]
+#[psibase::test_case(packages("Tokens", "Fuel", "Pwp"))]
 fn the_queries_say_what_is_stored_and_an_accounts_own_to_it_alone(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -1853,7 +1888,7 @@ fn the_queries_say_what_is_stored_and_an_accounts_own_to_it_alone(
 /// served by the query service. (The page's script and sheet are named
 /// by their content: the document that names them is what is asked for
 /// here.)
-#[psibase::test_case(packages("Tokens", "PwpPages"))]
+#[psibase::test_case(packages("Tokens", "Fuel", "PwpPages"))]
 fn the_folder_brings_its_site(chain: psibase::Chain) -> Result<(), psibase::Error> {
     let ask_for = |file: &str| {
         // Files keeps them compressed, so they are asked for as a browser asks.
@@ -1911,7 +1946,7 @@ fn the_folder_brings_its_site(chain: psibase::Chain) -> Result<(), psibase::Erro
 /// The times are what this tester measured on the machine it ran on, a
 /// whole transaction each; nothing here says what a network bills for
 /// them. All it can fail on is an action that is refused.
-#[psibase::test_case(packages("Tokens", "Pwp"))]
+#[psibase::test_case(packages("Tokens", "Fuel", "Pwp"))]
 fn report_what_the_actions_take_in_this_tester(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -2001,7 +2036,7 @@ fn app_sample(
         .expect("low difficulty test sample")
 }
 
-#[psibase::test_case(packages("Tokens", "Pwp"))]
+#[psibase::test_case(packages("Tokens", "Fuel", "Pwp"))]
 fn app_work_round_is_scoped_and_only_real_wins_count(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -2124,7 +2159,7 @@ fn app_work_round_is_scoped_and_only_real_wins_count(
     Ok(())
 }
 
-#[psibase::test_case(packages("Tokens", "Pwp"))]
+#[psibase::test_case(packages("Tokens", "Fuel", "Pwp"))]
 fn app_work_late_assignment_preserves_solo_nonce_and_splits_once(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
