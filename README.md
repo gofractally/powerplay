@@ -6,7 +6,7 @@ A standalone PsiDE example for WebAssembly proof of work. The browser presents a
 
 Open the `gofractally/powerplay` checkout in PsiDE and choose **Tests** → **Run all**. From the same folder, run `psidk test .` or list cases with `psidk test . --list`. Both runners use [tests/suite.json](tests/suite.json) and the sources in this checkout. No deployment is required.
 
-The 78 cases include the Wasm miner. The first run compiles the miner from this checkout. The tests use local inputs and submit no mining work to a network.
+The 116 cases are the page's 79, which include the Wasm miner, the 16 tests of the two Rust libraries and the service's 21 cases on a test chain. The first run compiles the miner from this checkout. The tests use local inputs and submit no mining work to a network.
 
 ## Open in PsiDE
 

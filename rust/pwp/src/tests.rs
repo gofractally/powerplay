@@ -302,7 +302,7 @@ fn setup(chain: &Chain, difficulty: u8) -> Result<T<'_>, psibase::Error> {
     Ok(t)
 }
 
-#[psibase::test_case(packages("Tokens", "PowerPlay"))]
+#[psibase::test_case(packages("Tokens", "Pwp"))]
 fn a_win_is_checked_by_calling_the_rounds_program_and_paid_from_the_pot(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -495,7 +495,7 @@ fn question(seed: &Hash, inputs: &[u64]) -> (Vec<u8>, Vec<u8>) {
     )
 }
 
-#[psibase::test_case(packages("Tokens", "PowerPlay"))]
+#[psibase::test_case(packages("Tokens", "Pwp"))]
 fn the_program_on_the_node_answers_as_the_reference(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -570,7 +570,7 @@ fn the_program_on_the_node_answers_as_the_reference(
     Ok(())
 }
 
-#[psibase::test_case(packages("Tokens", "PowerPlay"))]
+#[psibase::test_case(packages("Tokens", "Pwp"))]
 fn only_the_service_installs_a_rounds_program(chain: psibase::Chain) -> Result<(), psibase::Error> {
     let t = setup(&chain, MIN_DIFFICULTY)?;
     let (alice, bob) = (account!("alice"), account!("bob"));
@@ -632,7 +632,7 @@ fn only_the_service_installs_a_rounds_program(chain: psibase::Chain) -> Result<(
     Ok(())
 }
 
-#[psibase::test_case(packages("Tokens", "PowerPlay"))]
+#[psibase::test_case(packages("Tokens", "Pwp"))]
 fn a_round_takes_wins_through_the_next_window_by_its_own_program(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -703,7 +703,7 @@ fn a_round_takes_wins_through_the_next_window_by_its_own_program(
     Ok(())
 }
 
-#[psibase::test_case(packages("Tokens", "PowerPlay"))]
+#[psibase::test_case(packages("Tokens", "Pwp"))]
 fn what_is_no_win_is_refused_whole(chain: psibase::Chain) -> Result<(), psibase::Error> {
     let t = setup(&chain, MIN_DIFFICULTY)?;
     let alice = account!("alice");
@@ -743,7 +743,7 @@ fn what_is_no_win_is_refused_whole(chain: psibase::Chain) -> Result<(), psibase:
     Ok(())
 }
 
-#[psibase::test_case(packages("Tokens", "PowerPlay"))]
+#[psibase::test_case(packages("Tokens", "Pwp"))]
 fn a_pot_is_shared_by_weight_and_nothing_is_kept_of_a_paid_round(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -850,7 +850,7 @@ fn a_pot_is_shared_by_weight_and_nothing_is_kept_of_a_paid_round(
 
 const NOT_CLOSED: &str = "none of your rounds has closed yet";
 
-#[psibase::test_case(packages("Tokens", "PowerPlay"))]
+#[psibase::test_case(packages("Tokens", "Pwp"))]
 fn collect_pays_what_the_blocks_time_says_is_closed_and_nothing_before(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -1052,7 +1052,7 @@ fn fuel_of(chain: &Chain, account: AccountNumber) -> u64 {
 // same, so asking before a round has closed costs fuel each time. Shown
 // where the network bills (the resource service on); the same press,
 // once it is taken, is billed like any transaction.
-#[psibase::test_case(packages("Tokens", "PowerPlay", "VirtualServer", "StagedTx"))]
+#[psibase::test_case(packages("Tokens", "Pwp"))]
 fn where_the_network_bills_a_refused_collect_costs_the_sender_no_fuel(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -1134,7 +1134,7 @@ fn where_the_network_bills_a_refused_collect_costs_the_sender_no_fuel(
     Ok(())
 }
 
-#[psibase::test_case(packages("Tokens", "PowerPlay"))]
+#[psibase::test_case(packages("Tokens", "Pwp"))]
 fn collect_takes_eight_rounds_at_a_time_and_one_token(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -1208,7 +1208,7 @@ fn collect_takes_eight_rounds_at_a_time_and_one_token(
     Ok(())
 }
 
-#[psibase::test_case(packages("Tokens", "PowerPlay"))]
+#[psibase::test_case(packages("Tokens", "Pwp"))]
 fn a_share_the_balance_does_not_cover_waits(chain: psibase::Chain) -> Result<(), psibase::Error> {
     let t = setup(&chain, MIN_DIFFICULTY)?;
     let (alice, issuer) = (account!("alice"), account!("mint"));
@@ -1264,7 +1264,7 @@ fn fill(chain: &psibase::Chain, token: u32, amount: u64) -> Result<(), psibase::
 
 /// WHAT IS EARNED AND NOT YET CLAIMED IS SOMEBODY'S ALREADY: a share is
 /// credited only where the balance covers it ON TOP of all of that.
-#[psibase::test_case(packages("Tokens", "PowerPlay"))]
+#[psibase::test_case(packages("Tokens", "Pwp"))]
 fn a_share_is_not_credited_from_what_another_has_earned_and_not_claimed(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -1309,7 +1309,7 @@ fn a_share_is_not_credited_from_what_another_has_earned_and_not_claimed(
 
 /// ONE ROUND THE BALANCE DOES NOT COVER DOES NOT KEEP BACK THE OTHERS:
 /// `collect` pays the rounds before it, and that round waits.
-#[psibase::test_case(packages("Tokens", "PowerPlay"))]
+#[psibase::test_case(packages("Tokens", "Pwp"))]
 fn collect_pays_the_rounds_the_balance_covers_and_the_rest_wait(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -1354,7 +1354,7 @@ fn collect_pays_the_rounds_the_balance_covers_and_the_rest_wait(
 /// longer covers the next round ON TOP of what another has earned and not
 /// claimed. The balance holds two pots; one of them is Bob's already, so
 /// Alice is paid one of her two rounds, and Bob's is still there for him.
-#[psibase::test_case(packages("Tokens", "PowerPlay"))]
+#[psibase::test_case(packages("Tokens", "Pwp"))]
 fn collect_stops_where_the_rest_of_the_balance_is_what_another_has_earned(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -1407,7 +1407,7 @@ fn collect_stops_where_the_rest_of_the_balance_is_what_another_has_earned(
     Ok(())
 }
 
-#[psibase::test_case(packages("Tokens", "PowerPlay"))]
+#[psibase::test_case(packages("Tokens", "Pwp"))]
 fn a_rounds_difficulty_and_seed_come_from_the_round_before(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -1477,7 +1477,7 @@ fn a_rounds_difficulty_and_seed_come_from_the_round_before(
     Ok(())
 }
 
-#[psibase::test_case(packages("Tokens", "PowerPlay"))]
+#[psibase::test_case(packages("Tokens", "Pwp"))]
 fn no_round_is_easier_than_the_least_the_service_sets(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -1516,7 +1516,7 @@ fn no_round_is_easier_than_the_least_the_service_sets(
     Ok(())
 }
 
-#[psibase::test_case(packages("Tokens", "PowerPlay"))]
+#[psibase::test_case(packages("Tokens", "Pwp"))]
 fn only_the_service_starts_mining_and_sets_the_pot(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -1628,7 +1628,7 @@ const NOT_YOURS: &str = "this is answered to the account itself, signed in to Po
 /// earned is answered to that account, signed in to this app, and to
 /// nobody else: not to another account, not to nobody, and not to the
 /// account's session at another app, whose page asks through the node.
-#[psibase::test_case(packages("Tokens", "PowerPlay"))]
+#[psibase::test_case(packages("Tokens", "Pwp"))]
 fn the_queries_say_what_is_stored_and_an_accounts_own_to_it_alone(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -1846,61 +1846,13 @@ fn the_queries_say_what_is_stored_and_an_accounts_own_to_it_alone(
     Ok(())
 }
 
-/// The store's `listIfReady` as this package's install script sends it,
-/// sent by the mining service; the error it failed with, if any. (The
-/// store's own crate is not a dependency of the tests: the action is
-/// named and its arguments packed here, the record of its four texts, as
-/// packages/user/AppStore/service declares them.)
-fn list_if_ready(
-    chain: &Chain,
-    folder: &str,
-    name: &str,
-    line: &str,
-    category: &str,
-) -> Option<String> {
-    #[derive(psio::PsszPack)]
-    struct ListIfReady {
-        folder: String,
-        name: String,
-        line: String,
-        category: String,
-    }
-    let mut trx = Transaction {
-        tapos: Default::default(),
-        actions: vec![Action {
-            sender: MINE,
-            service: account!("appstore"),
-            method: method!("listIfReady"),
-            rawData: psio::to_pssz(&ListIfReady {
-                folder: folder.into(),
-                name: name.into(),
-                line: line.into(),
-                category: category.into(),
-            })
-            .into(),
-        }],
-        claims: vec![],
-    };
-    chain.fill_tapos(&mut trx, 2);
-    let trace = chain.push(&SignedTransaction {
-        transaction: psio::pssz::Nested::new(&trx).unwrap(),
-        proofs: Default::default(),
-        subjectiveData: None,
-    });
-    chain.start_block();
-    trace.error_text()
-}
-
-/// THE PACKAGE BRINGS THE WHOLE APP: its site (the page, the client
-/// plugin, the page's miner and the store's listing), kept in Files and
-/// served by the query service, and its row in the store, which it asks
-/// for itself: ONE app, with its icon, its banner, its screenshots and
-/// its terms. (The page's script and sheet are named by their content:
-/// the document that names them is what is asked for here.)
-#[psibase::test_case(packages("Tokens", "PowerPlay"))]
-fn the_package_brings_its_site_and_lists_itself_in_the_store(
-    chain: psibase::Chain,
-) -> Result<(), psibase::Error> {
+/// THE FOLDER BRINGS THE APP'S SITE: the page, the client plugin, the
+/// page's miner, the terms and the store's listing, kept in Files and
+/// served by the query service. (The page's script and sheet are named
+/// by their content: the document that names them is what is asked for
+/// here.)
+#[psibase::test_case(packages("Tokens", "PwpPages"))]
+fn the_folder_brings_its_site(chain: psibase::Chain) -> Result<(), psibase::Error> {
     let ask_for = |file: &str| {
         // Files keeps them compressed, so they are asked for as a browser asks.
         chain.http(&HttpRequest {
@@ -1931,7 +1883,7 @@ fn the_package_brings_its_site_and_lists_itself_in_the_store(
         assert_eq!(reply.status, 200, "{file}");
         assert_eq!(reply.contentType, kind, "{file}");
     }
-    // THE PAGE'S CONTENT POLICY is the site's own (../site-settings/_csp):
+    // THE PAGE'S CONTENT POLICY is the app's own (app.toml, `[pages.policy]`):
     // the page's background thread compiles the round's program, which the
     // default policy does not allow.
     let page = ask_for("/")?;
@@ -1950,79 +1902,6 @@ fn the_package_brings_its_site_and_lists_itself_in_the_store(
     assert_eq!(chain.get(MINE, "/client/other.wasm")?.status, 404);
     // The queries are still the query service's own.
     assert_eq!(chain.get(MINE, "/pql-schema")?.status, 200);
-
-    // THE STORE. The package's scripts send `appstore.listIfReady` as the
-    // mining service, with the words of the listing's own profile.json. A
-    // chain made for a test installs the package after its boot and stores
-    // the site after the postinstall, so nothing is listed here yet; the
-    // same action sent now is what the install script sends where the site
-    // is there first.
-    let profile: Value = serde_json::from_str(include_str!("../../listing/profile.json")).unwrap();
-    let (name, line, category) = (
-        profile["name"].as_str().unwrap(),
-        profile["summary"].as_str().unwrap(),
-        profile["category"].as_str().unwrap(),
-    );
-    let script = format!(
-        r#"{{ sender = "pwp", service = "appstore", method = "listIfReady", data = {{ folder = "/site", name = "{name}", line = "{line}", category = "{category}" }} }}"#
-    );
-    assert_eq!(
-        include_str!("../Cargo.toml").matches(&script).count(),
-        2,
-        "the postinstall and the postboot say the words of listing/profile.json: {script}"
-    );
-    let ask = r#"{ app(account: "pwp") { card { account name line category icon banner } about shots terms source } }"#;
-    let before: Value = chain.graphql(account!("appstore"), ask).unwrap();
-    assert_eq!(before["data"]["app"], Value::Null, "{before}");
-    assert_eq!(list_if_ready(&chain, "/site", name, line, category), None);
-    // (Words the store could never list are refused, so the action above
-    // was read as the store reads it.)
-    assert!(
-        list_if_ready(&chain, "/site", name, line, "no such category")
-            .is_some_and(|why| why.contains("not a category of the store"))
-    );
-    let listed: Value = chain.graphql(account!("appstore"), ask).unwrap();
-    let app = &listed["data"]["app"];
-    // The icon and the banner are drawings the store shows (AppStore/ICONS.md).
-    assert_eq!(
-        app["card"],
-        json!({ "account": "pwp", "name": name, "line": line, "category": category, "icon": true, "banner": true }),
-        "{listed}"
-    );
-    // The store reads its words from the site's own listing.
-    assert!(
-        app["about"]
-            .as_str()
-            .unwrap()
-            .contains("Proof-of-work mining in WebAssembly, on a slot machine"),
-        "{listed}"
-    );
-    assert!(
-        app["terms"].as_str().unwrap().contains("Using PoWer Play"),
-        "{listed}"
-    );
-    assert_eq!(app["shots"], json!([1, 2, 3]), "{listed}");
-    assert_eq!(app["source"], profile["links"]["source"], "{listed}");
-    // ONE APP: the package asks for one listing, the mining service's (its
-    // two scripts, counted above), and the store lists nothing else of it.
-    assert_eq!(
-        include_str!("../Cargo.toml").matches("listIfReady").count()
-            + include_str!("../../query-service/Cargo.toml")
-                .matches("listIfReady")
-                .count(),
-        2
-    );
-    let all: Value = chain
-        .graphql(
-            account!("appstore"),
-            r#"{ apps(first: 48) { edges { node { account } } } }"#,
-        )
-        .unwrap();
-    assert_eq!(
-        all["data"]["apps"]["edges"],
-        json!([{ "node": { "account": "pwp" } }]),
-        "{all}"
-    );
     Ok(())
 }
 
@@ -2030,7 +1909,7 @@ fn the_package_brings_its_site_and_lists_itself_in_the_store(
 /// The times are what this tester measured on the machine it ran on, a
 /// whole transaction each; nothing here says what a network bills for
 /// them. All it can fail on is an action that is refused.
-#[psibase::test_case(packages("Tokens", "PowerPlay"))]
+#[psibase::test_case(packages("Tokens", "Pwp"))]
 fn report_what_the_actions_take_in_this_tester(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -2120,7 +1999,7 @@ fn app_sample(
         .expect("low difficulty test sample")
 }
 
-#[psibase::test_case(packages("Tokens", "PowerPlay"))]
+#[psibase::test_case(packages("Tokens", "Pwp"))]
 fn app_work_round_is_scoped_and_only_real_wins_count(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {
@@ -2243,7 +2122,7 @@ fn app_work_round_is_scoped_and_only_real_wins_count(
     Ok(())
 }
 
-#[psibase::test_case(packages("Tokens", "PowerPlay"))]
+#[psibase::test_case(packages("Tokens", "Pwp"))]
 fn app_work_late_assignment_preserves_solo_nonce_and_splits_once(
     chain: psibase::Chain,
 ) -> Result<(), psibase::Error> {

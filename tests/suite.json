@@ -1,4 +1,9 @@
 {
     "entry": "tests/web.ts",
-    "artifacts": ["site/miner.wasm"]
+    "artifacts": ["site/miner.wasm"],
+    "rustTests": {
+        "crates": ["powerplay-core", "powerplay-generator", "pwp"],
+        "packages": ["Tokens", "Pwp"],
+        "pages": "PwpPages"
+    }
 }
